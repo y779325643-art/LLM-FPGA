@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.1",
+  "logical_board_id": 0,
+  "board_id": "B0",
+  "physical_board_number": 1,
+  "wire_id_source": "logical_board_id",
+  "role": "Embedding",
+  "layer": null,
+  "layer_id_semantics": "next_consumer_boundary",
+  "upstream": "B14",
+  "downstream": "B1",
+  "common_contract": "../../../common/llm15_common_pkg.sv",
+  "profiles": {
+    "production": {
+      "d_model": 768,
+      "d_ffn": 3072,
+      "n_heads": 12,
+      "head_dim": 64,
+      "max_context": 1024
+    },
+    "unit_test": {
+      "d_model": 16,
+      "d_ffn": 64,
+      "n_heads": 4,
+      "head_dim": 4,
+      "max_context": 8
+    }
+  },
+  "policy": {
+    "inference_only": true,
+    "one_token_in_flight": true,
+    "run_barrier_required": true,
+    "activation_ack_after_atomic_commit": true,
+    "dense_baseline": true,
+    "no_training": true,
+    "no_runtime_weight_update": true,
+    "no_unapproved_compression": true
+  },
+  "required_artifacts": [
+    "rtl",
+    "self_checking_testbench",
+    "assertions",
+    "golden",
+    "results_json",
+    "coverage",
+    "deviation_log"
+  ]
+}

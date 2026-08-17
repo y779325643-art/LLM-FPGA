@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.1",
+  "contract_status": "normative_cross_check_closed",
+  "model": {
+    "family": "GPT-2-small-isomorphic",
+    "n_layers": 12,
+    "d_model": 768,
+    "n_heads": 12,
+    "head_dim": 64,
+    "d_ffn": 3072,
+    "max_context": 1024,
+    "vocab_size": 50257
+  },
+  "numeric": {
+    "storage_transport": "FP16",
+    "product_accumulation_reduction": "FP32",
+    "rounding": "RNE",
+    "reduction_order": "fixed_index_ascending",
+    "layernorm_epsilon": 1e-05,
+    "layernorm_epsilon_fp32_bits": "0x3727C5AC",
+    "gelu": "0.5*x*(1+tanh(sqrt(2/pi)*(x+0.044715*x^3)))",
+    "gelu_constants_fp32_bits": {
+      "half": "0x3F000000",
+      "sqrt_2_over_pi": "0x3F4C422A",
+      "cubic": "0x3D372713"
+    },
+    "nan_inf": "ERR_NUMERIC_and_no_output"
+  },
+  "execution": {
+    "batch": 1,
+    "sessions_in_flight": 1,
+    "tokens_in_flight": 1,
+    "training": false,
+    "run_barrier": "B14 sends RUN to B0-B13, waits for all 14 CONTROL_ACK, then sends TOKEN to B0",
+    "reset_session_barrier": true
+  },
+  "transport": {
+    "logical": "IPv4/UDP",
+    "activation_elements": 768,
+    "activation_bytes": 1536,
+    "segments": [
+      {
+        "segment_index": 0,
+        "payload_bytes": 1024
+      },
+      {
+        "segment_index": 1,
+        "payload_bytes": 512
+      }
+    ],
+    "sequence_scope": "monotonic per (session_id, logical_src, logical_dst, msg_type); shared by all fragments of one transaction",
+    "crc": {
+      "name": "CRC-32/ISO-HDLC",
+      "reflected_polynomial": "0xEDB88320",
+      "init": "0xFFFFFFFF",
+      "xorout": "0xFFFFFFFF",
+      "coverage": "canonical serialized header with crc32 zeroed, followed by this segment payload"
+    },
+    "activation_ack": "after all fragments validate and tensor is atomically committed; sender waits in SEND_WAIT_ACK"
+  },
+  "capacity_risks": {
+    "B0_embedding_weight_mib": 75.12,
+    "B13_lm_head_weight_mib": 73.62,
+    "rule": "board DDR must hold local weights plus buffers and margin; same-board BRAM/URAM alone is not assumed"
+  },
+  "scaling_risks": {
+    "attention": "1536*(token_pos+1) MAC/layer/token plus O(token_pos) KV traffic",
+    "requirement": "report performance versus token_pos, not only token_pos=0"
+  }
+}
